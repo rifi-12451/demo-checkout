@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Checkout USDC • Telegram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --surface: rgba(255, 255, 255, 0.03);
+      --surface-hover: rgba(255, 255, 255, 0.06);
+      --surface-active: rgba(99, 102, 241, 0.09);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --accent-blue: #3b82f6;
+      --accent-violet: #8b5cf6;
+      --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --success: #10b981;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.5;
+    }
+
+    body {
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+
+    /* Ambient gradients */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .glow-1 {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 520px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(59, 130, 246, 0.08) 45%, transparent 75%);
+      filter: blur(48px);
+    }
+
+    .glow-2 {
+      position: absolute;
+      bottom: -140px;
+      right: -80px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.16) 0%, transparent 70%);
+      filter: blur(56px);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-icon svg {
+      width: 18px;
+      height: 18px;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: -1px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    /* Glass Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+
+    /* Hero Title */
+    .hero {
+      padding: 4px 2px 2px;
+    }
+
+    .hero h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    /* Offers */
+    .offers {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .offer-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+    }
+
+    .offer-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .offer-card.selected {
+      background: var(--surface-active);
+      border-color: rgba(139, 92, 246, 0.55);
+      box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.2), 0 8px 24px rgba(59, 130, 246, 0.12);
+    }
+
+    .offer-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      margin-top: 2px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .offer-card.selected .radio {
+      border-color: var(--accent-violet);
+      background: var(--accent-gradient);
+    }
+
+    .radio::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.2s ease;
+    }
+
+    .offer-card.selected .radio::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .offer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .offer-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .offer-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(139, 92, 246, 0.22));
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #c4b5fd;
+      letter-spacing: 0.02em;
+    }
+
+    .offer-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .offer-price {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .price-amount {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .price-unit {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Network selector */
+    .network-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .network-pill {
+      flex: 1;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .network-pill:hover {
+      background: var(--surface-hover);
+    }
+
+    .network-pill.active {
+      color: var(--text-primary);
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
+    /* Address Box */
+    .address-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid var(--border);
+    }
+
+    .address-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.97);
+    }
+
+    .copy-btn.copied {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .helper-note {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .helper-note svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: #60a5fa;
+    }
+
+    /* Summary */
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      padding: 4px 0;
+    }
+
+    .summary-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 0;
+    }
+
+    .summary-total {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .summary-total .label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .summary-total .amount {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #fff;
+      transition: transform 0.18s ease;
+    }
+
+    .summary-total .amount.bump {
+      transform: scale(1.06);
+    }
+
+    .summary-total .currency {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    /* CTA Button */
+    .cta-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 15px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--accent-gradient);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      text-decoration: none;
+    }
+
+    .cta-btn:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 14px 34px rgba(99, 102, 241, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .cta-btn:active {
+      transform: scale(0.985);
+    }
+
+    .cta-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .footer-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true">
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+  </div>
+
+  <main class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Nexus Pay</div>
+          <div class="brand-sub">Checkout instantané USDC</div>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        En ligne
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>Finalisez votre commande</h1>
+      <p>Sélectionnez votre offre, envoyez le montant exact en USDC puis confirmez sur Telegram.</p>
+    </section>
+
+    <!-- Offers Card -->
+    <section class="card" aria-label="Sélection de l'offre">
+      <div class="section-label">
+        <span>1. Choisissez une offre</span>
+        <span id="selected-badge">Pack Pro</span>
+      </div>
+      <div class="offers" id="offers-list">
+        <div class="offer-card" data-id="starter" data-name="Starter" data-price="19" role="button" tabindex="0" aria-pressed="false">
+          <div class="offer-left">
+            <div class="radio"></div>
+            <div class="offer-info">
+              <div class="offer-title-row">
+                <span class="offer-name">Starter</span>
+              </div>
+              <span class="offer-desc">Accès essentiel • Livraison immédiate</span>
+            </div>
+          </div>
+          <div class="offer-price">
+            <span class="price-amount">19</span>
+            <span class="price-unit">USDC</span>
+          </div>
+        </div>
+
+        <div class="offer-card selected" data-id="pro" data-name="Pack Pro" data-price="49" role="button" tabindex="0" aria-pressed="true">
+          <div class="offer-left">
+            <div class="radio"></div>
+            <div class="offer-info">
+              <div class="offer-title-row">
+                <span class="offer-name">Pack Pro</span>
+                <span class="badge">Populaire</span>
+              </div>
+              <span class="offer-desc">Accès complet + bonus & support prioritaire</span>
+            </div>
+          </div>
+          <div class="offer-price">
+            <span class="price-amount">49</span>
+            <span class="price-unit">USDC</span>
+          </div>
+        </div>
+
+        <div class="offer-card" data-id="vip" data-name="Édition VIP" data-price="99" role="button" tabindex="0" aria-pressed="false">
+          <div class="offer-left">
+            <div class="radio"></div>
+            <div class="offer-info">
+              <div class="offer-title-row">
+                <span class="offer-name">Édition VIP</span>
+                <span class="badge">Accès à vie</span>
+              </div>
+              <span class="offer-desc">Tout inclus + mises à jour & suivi 1:1</span>
+            </div>
+          </div>
+          <div class="offer-price">
+            <span class="price-amount">99</span>
+            <span class="price-unit">USDC</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- USDC Address Card -->
+    <section class="card" aria-label="Adresse de paiement USDC">
+      <div class="section-label">
+        <span>2. Paiement en USDC</span>
+        <span id="network-label">Solana</span>
+      </div>
+
+      <div class="network-row" role="tablist" aria-label="Choix du réseau">
+        <button class="network-pill active" type="button" data-network="Solana" data-address="7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU">Solana</button>
+        <button class="network-pill" type="button" data-network="Base" data-address="0x71C7656EC7ab88b098defB751B7401B5f6d8976F">Base</button>
+        <button class="network-pill" type="button" data-network="Polygon" data-address="0x71C7656EC7ab88b098defB751B7401B5f6d8976F">Polygon</button>
+      </div>
+
+      <div class="address-box">
+        <span class="address-text" id="usdc-address">7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU</span>
+        <button class="copy-btn" id="copy-btn" type="button" aria-label="Copier l'adresse USDC">
+          <svg id="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="copy-label">Copier l'adresse</span>
+        </button>
+      </div>
+
+      <div class="helper-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>Envoyez uniquement de l'<strong>USDC</strong> sur le réseau sélectionné.</span>
+      </div>
+    </section>
+
+    <!-- Summary & Telegram CTA -->
+    <section class="card" aria-label="Récapitulatif de la commande">
+      <div class="summary-row">
+        <span>Offre sélectionnée</span>
+        <strong id="summary-offer" style="color: var(--text-primary); font-weight: 500;">Pack Pro</strong>
+      </div>
+      <div class="summary-row">
+        <span>Réseau</span>
+        <span id="summary-network">Solana (USDC)</span>
+      </div>
+      <div class="summary-row">
+        <span>Frais de plateforme</span>
+        <span style="color: #6ee7b7;">0.00 USDC</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-total">
+        <span class="label">Total à envoyer</span>
+        <div>
+          <span class="amount" id="total-amount">49.00</span>
+          <span class="currency">USDC</span>
+        </div>
+      </div>
+
+      <a class="cta-btn" id="telegram-btn" href="#" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+        </svg>
+        Confirmer sur Telegram
+      </a>
+    </section>
+
+    <footer class="footer">
+      <div>Validation rapide via Telegram après réception de la transaction</div>
+      <div class="footer-badges">
+        <span>⚡ Instantané</span>
+        <span>•</span>
+        <span>🔒 Sans frais cachés</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      // Remplacez par votre identifiant Telegram (sans @)
+      const TELEGRAM_USERNAME = "votre_username";
+
+      const state = {
+        offerName: "Pack Pro",
+        price: 49,
+        network: "Solana",
+        address: "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU"
+      };
+
+      const offerCards = document.querySelectorAll(".offer-card");
+      const networkPills = document.querySelectorAll(".network-pill");
+      const selectedBadge = document.getElementById("selected-badge");
+      const networkLabel = document.getElementById("network-label");
+      const usdcAddressEl = document.getElementById("usdc-address");
+      const summaryOfferEl = document.getElementById("summary-offer");
+      const summaryNetworkEl = document.getElementById("summary-network");
+      const totalAmountEl = document.getElementById("total-amount");
+      const telegramBtn = document.getElementById("telegram-btn");
+      const copyBtn = document.getElementById("copy-btn");
+      const copyLabel = document.getElementById("copy-label");
+      const copyIcon = document.getElementById("copy-icon");
+
+      const DEFAULT_COPY_ICON = copyIcon.innerHTML;
+      const CHECK_ICON = '<polyline points="20 6 9 17 4 12"></polyline>';
+
+      function updateUI(bumpTotal = false) {
+        selectedBadge.textContent = state.offerName;
+        networkLabel.textContent = state.network;
+        usdcAddressEl.textContent = state.address;
+        summaryOfferEl.textContent = state.offerName;
+        summaryNetworkEl.textContent = `${state.network} (USDC)`;
+        totalAmountEl.textContent = state.price.toFixed(2);
+
+        if (bumpTotal) {
+          totalAmountEl.classList.remove("bump");
+          void totalAmountEl.offsetWidth;
+          totalAmountEl.classList.add("bump");
+          setTimeout(() => totalAmountEl.classList.remove("bump"), 180);
+        }
+
+        const message = [
+          "Bonjour, je souhaite confirmer ma commande :",
+          `• Offre : ${state.offerName}`,
+          `• Montant : ${state.price.toFixed(2)} USDC`,
+          `• Réseau : ${state.network}`,
+          `• Adresse : ${state.address}`,
+          "",
+          "Je vous envoie la preuve / hash de transaction ci-dessous :"
+        ].join("\n");
+
+        telegramBtn.href = `https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(message)}`;
+      }
+
+      function selectOffer(card) {
+        offerCards.forEach((c) => {
+          c.classList.remove("selected");
+          c.setAttribute("aria-pressed", "false");
+        });
+        card.classList.add("selected");
+        card.setAttribute("aria-pressed", "true");
+
+        state.offerName = card.dataset.name;
+        state.price = parseFloat(card.dataset.price);
+        updateUI(true);
+      }
+
+      offerCards.forEach((card) => {
+        card.addEventListener("click", () => selectOffer(card));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectOffer(card);
+          }
+        });
+      });
+
+      networkPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          networkPills.forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          state.network = pill.dataset.network;
+          state.address = pill.dataset.address;
+          updateUI(false);
+        });
+      });
+
+      let copyTimeout;
+      copyBtn.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(state.address);
+          } else {
+            const temp = document.createElement("textarea");
+            temp.value = state.address;
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.focus();
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+          }
+
+          copyBtn.classList.add("copied");
+          copyLabel.textContent = "Copié !";
+          copyIcon.innerHTML = CHECK_ICON;
+
+          clearTimeout(copyTimeout);
+          copyTimeout = setTimeout(() => {
+            copyBtn.classList.remove("copied");
+            copyLabel.textContent = "Copier l'adresse";
+            copyIcon.innerHTML = DEFAULT_COPY_ICON;
+          }, 2000);
+        } catch (err) {
+          copyLabel.textContent = "Erreur";
+          setTimeout(() => {
+            copyLabel.textContent = "Copier l'adresse";
+          }, 1500);
+        }
+      });
+
+      updateUI(false);
+    })();
+  </script>
+</body>
+</html>
